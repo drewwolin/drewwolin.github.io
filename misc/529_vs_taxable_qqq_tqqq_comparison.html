@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>529 Growth Index vs. Taxable QQQ / TQQQ (15-Year Comparison)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .scenario-btn.active {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      box-shadow: 0 4px 14px -3px rgba(37, 99, 235, 0.2);
+    }
+    .slider-thumb::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          529 Growth Index <span class="text-slate-400 font-normal">vs.</span> Taxable QQQ / TQQQ
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500">
+          Comparing $10,000 invested on <strong>Jan 1, 2027</strong> for <strong>15 years</strong> (NJ Resident, High Income Bracket)
+        </p>
+      </div>
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold self-start sm:self-auto">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        Interactive Learning Tool
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Option Intro Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Option 1 -->
+      <div class="bg-white rounded-2xl p-5 border-2 border-emerald-200 shadow-sm relative overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Option 1 • Tax-Free</span>
+          <span class="text-xs font-medium text-slate-500">Expense Ratio: 0.13%</span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900">Nevada 529 (Vanguard Growth Index)</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Invests 100% in large U.S. growth stocks (heavily mega-cap tech like Apple, Microsoft, Nvidia). <strong>Zero federal or NJ taxes</strong> on growth when used for education.
+        </p>
+      </div>
+
+      <!-- Option 2 -->
+      <div class="bg-white rounded-2xl p-5 border-2 border-indigo-200 shadow-sm relative overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">Option 2 • Taxed</span>
+          <span class="text-xs font-medium text-slate-500">Avg ER: ~0.58% (QQQ + TQQQ)</span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900">Drew’s Taxable Mix (50% QQQ / 50% TQQQ)</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          50% Nasdaq-100 (QQQ) + 50% <strong>3x Leveraged</strong> Nasdaq-100 (TQQQ). Huge upside in bull markets, brutal drops in crashes. Gains are <strong>taxed when sold</strong> (Federal + NIIT + NJ).
+        </p>
+      </div>
+    </section>
+
+    <!-- Scenario Picker (5 Different Markets) -->
+    <section class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">1. Choose a Market Scenario (2027 – 2042)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Tap any of the 5 market environments to see how taxes and TQQQ leverage react.</p>
+        </div>
+        <span id="scenarioTag" class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 self-start sm:self-auto">
+          Moderate Bull Market
+        </span>
+      </div>
+
+      <div id="scenarioButtons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <!-- Populated by JS -->
+      </div>
+
+      <p id="scenarioDesc" class="mt-4 text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+        <!-- Populated by JS -->
+      </p>
+    </section>
+
+    <!-- Interactive KPI Summary -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Option 1: 529 Final Value</p>
+        <p id="kpiOpt1" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">$0</p>
+        <p id="kpiOpt1Sub" class="text-xs text-slate-500 mt-1">100% yours • $0 taxes owed</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <p class="text-xs font-semibold text-indigo-700 uppercase tracking-wide">Option 2: After-Tax Final Value</p>
+        <p id="kpiOpt2" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">$0</p>
+        <p id="kpiOpt2Sub" class="text-xs text-slate-500 mt-1">Pre-tax: $0 • Taxes paid: $0</p>
+      </div>
+
+      <div id="winnerCard" class="bg-emerald-600 text-white rounded-2xl p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wide opacity-90">After-Tax Winner</p>
+        <p id="kpiWinner" class="text-2xl sm:text-3xl font-extrabold mt-1">Option 1</p>
+        <p id="kpiWinnerDiff" class="text-xs opacity-90 mt-1">Ahead by $0 after 15 years</p>
+      </div>
+    </section>
+
+    <!-- Main Chart + Sliders -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Chart Panel -->
+      <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <h3 class="text-base font-bold text-slate-900">15-Year Growth Trajectory (After-Tax vs. Pre-Tax)</h3>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span> 529 Growth</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-indigo-500"></span> QQQ/TQQQ (After-Tax)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0 border-t-2 border-dashed border-slate-400"></span> QQQ/TQQQ (Pre-Tax)</span>
+          </div>
+        </div>
+        <div class="relative w-full h-72 sm:h-80">
+          <canvas id="growthChart"></canvas>
+        </div>
+        <p class="text-xs text-slate-400 mt-3 text-center">
+          Values shown for Option 2 reflect net proceeds if sold at the end of each year after applying the selected capital gains tax rate.
+        </p>
+      </div>
+
+      <!-- Controls Panel -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-5">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 mb-1">2. Adjust Assumptions</h3>
+          <p class="text-xs text-slate-500 mb-5">See how changing the starting amount, years, or tax rate shifts the outcome.</p>
+
+          <!-- Initial Investment -->
+          <div class="mb-5">
+            <div class="flex justify-between text-sm font-medium mb-1.5">
+              <label for="initialAmount" class="text-slate-700">Starting Investment</label>
+              <span id="initialAmountVal" class="font-bold text-blue-700">$10,000</span>
+            </div>
+            <input id="initialAmount" type="range" min="1000" max="50000" step="1000" value="10000" class="w-full accent-blue-600 cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>$1k</span><span>$25k</span><span>$50k</span>
+            </div>
+          </div>
+
+          <!-- Tax Rate -->
+          <div class="mb-5">
+            <div class="flex justify-between text-sm font-medium mb-1.5">
+              <label for="taxRate" class="text-slate-700">Combined Cap Gains Tax</label>
+              <span id="taxRateVal" class="font-bold text-blue-700">29.0%</span>
+            </div>
+            <input id="taxRate" type="range" min="15" max="37" step="0.5" value="29" class="w-full accent-blue-600 cursor-pointer" />
+            <p class="text-[11px] text-slate-500 mt-1.5 leading-snug">
+              Default <strong>29%</strong> ≈ 20% Federal LTCG + 3.8% NIIT + ~5.2–6.37% NJ State Tax (higher income bracket).
+            </p>
+          </div>
+
+          <!-- Dividend Drag note -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs text-slate-600">
+            <strong>Built-in realism:</strong> Option 2 assumes annual <strong>dividend tax drag (~0.2%/yr)</strong> inside a taxable account, plus higher ETF expense ratios (QQQ 0.20%, TQQQ 0.95% → ~0.58% avg vs. 0.13% for the 529).
+          </div>
+        </div>
+
+        <!-- Bar Comparison Mini -->
+        <div class="pt-4 border-t border-slate-100">
+          <div class="text-xs font-semibold text-slate-500 uppercase mb-2">Final Year Tax Bite (Option 2)</div>
+          <div class="w-full h-4 rounded-full bg-slate-100 overflow-hidden flex">
+            <div id="barKeep" class="bg-indigo-500 h-full transition-all duration-300" style="width: 75%"></div>
+            <div id="barTax" class="bg-rose-500 h-full transition-all duration-300" style="width: 25%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] font-medium mt-1.5">
+            <span class="text-indigo-700" id="barKeepLabel">You keep: $0</span>
+            <span class="text-rose-600" id="barTaxLabel">IRS & NJ: $0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Break-Even Outperformance Card -->
+    <section class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-8 shadow-md">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <div class="md:col-span-2 space-y-2">
+          <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300">
+            The Key Question: Break-Even Hurdle
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold">
+            How much extra return does Option 2 need each year just to TIE the 529?
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Because you pay taxes on Option 2's profits at the end—plus higher annual fund fees and small dividend taxes along the way—Drew's QQQ/TQQQ portfolio has to <strong>beat the 529's annual return by the number on the right</strong> every single year for 15 years just to break even after taxes.
+          </p>
+        </div>
+        <div class="bg-white/10 border border-white/15 rounded-2xl p-5 text-center backdrop-blur">
+          <p class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Required Annual Outperformance</p>
+          <p id="breakEvenSpread" class="text-4xl font-extrabold text-amber-300 mt-1">+2.45% / yr</p>
+          <p id="breakEvenDetail" class="text-xs text-slate-300 mt-2">
+            If 529 earns 10.0%/yr,<br />Option 2 must earn <strong>12.45%/yr</strong> pre-tax.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Educational Pros & Cons + Volatility Decay -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Option 1 Pros/Cons -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          Option 1: 529 Growth Index
+        </h3>
+        <div class="space-y-4 text-sm">
+          <div>
+            <p class="font-semibold text-emerald-700 mb-1.5">Pros (Why people love it)</p>
+            <ul class="space-y-1.5 text-slate-600 list-disc pl-5">
+              <li><strong>Tax-free compounding:</strong> No capital gains tax when sold for college, grad school, or eligible expenses.</li>
+              <li><strong>Ultra-low fee (0.13%):</strong> Keeps more of your money compounding every year.</li>
+              <li><strong>Easy to hold through crashes:</strong> Drops hurt, but it doesn't suffer from 3x leverage wipeouts.</li>
+              <li><strong>Safety valve:</strong> Up to $35,000 lifetime can eventually roll over to a Roth IRA (under IRS rules).</li>
+            </ul>
+          </div>
+          <div>
+            <p class="font-semibold text-rose-700 mb-1.5">Cons (The trade-offs)</p>
+            <ul class="space-y-1.5 text-slate-600 list-disc pl-5">
+              <li><strong>Restricted use:</strong> If withdrawn for non-education (beyond Roth rollover), gains face income tax + a 10% penalty.</li>
+              <li><strong>No NJ deduction above $200k:</strong> Still grows tax-free, just no upfront write-off.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Option 2 Pros/Cons -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h3 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+          Option 2: 50% QQQ / 50% TQQQ (Taxed)
+        </h3>
+        <div class="space-y-4 text-sm">
+          <div>
+            <p class="font-semibold text-emerald-700 mb-1.5">Pros (Why people are tempted)</p>
+            <ul class="space-y-1.5 text-slate-600 list-disc pl-5">
+              <li><strong>Total flexibility:</strong> Spend the money on anything (house, car, business, college) with zero penalty.</li>
+              <li><strong>Explosive bull-market upside:</strong> In a smooth, relentless tech boom, TQQQ's 3x daily leverage multiplies gains dramatically.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="font-semibold text-rose-700 mb-1.5">Cons (The hidden dangers)</p>
+            <ul class="space-y-1.5 text-slate-600 list-disc pl-5">
+              <li><strong>Taxes eat ~25–30% of profits:</strong> You have to outperform significantly just to break even.</li>
+              <li><strong>Volatility Decay (Math trap):</strong> If QQQ drops 10% then rises 11.1%, QQQ is back to even—but TQQQ drops 30% then rises 33.3%, leaving it <strong>down ~6.7%</strong>. Choppy sideways markets quietly bleed TQQQ dry.</li>
+              <li><strong>Brutal crashes:</strong> In a 2000-style or 2022-style tech selloff, TQQQ can drop <strong>75%–90%+</strong>, which is hard to recover from emotionally and mathematically.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Disclaimer -->
+    <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-200">
+      Educational illustration only — not personalized financial or tax advice. Scenarios use simplified annualized return paths to demonstrate the combined effects of capital gains taxes, expense ratios, and leveraged ETF volatility decay.
+    </footer>
+
+  </main>
+
+  <script>
+    // 5 Distinct Market Scenarios (2027 - 2042)
+    // opt1Series: simulated annual return % for Vanguard Growth Index (529)
+    // opt2Series: simulated annual return % for 50% QQQ / 50% TQQQ (includes daily-reset volatility drag intuition)
+    const scenarios = [
+      {
+        id: 'boom',
+        name: 'AI Super-Boom',
+        tag: 'Unstoppable Bull',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        desc: 'Tech compounds relentlessly with very shallow pullbacks (similar to 2013–2021). TQQQ thrives because there are few deep crashes to trigger heavy volatility decay.',
+        opt1CAGR: 0.145,
+        opt1Returns: [0.18, 0.22, 0.14, 0.20, 0.08, 0.24, 0.17, 0.12, 0.21, 0.15, 0.11, 0.19, 0.16, 0.09, 0.14],
+        opt2Returns: [0.34, 0.44, 0.22, 0.39, 0.01, 0.50, 0.31, 0.17, 0.41, 0.25, 0.14, 0.35, 0.28, 0.05, 0.23]
+      },
+      {
+        id: 'steady',
+        name: 'Steady Growth',
+        tag: 'Historical Average',
+        badgeClass: 'bg-blue-100 text-blue-800',
+        desc: 'A normal 15-year market averaging ~10%/yr for growth stocks, with one normal correction every 4–5 years. TQQQ does okay, but taxes make it a close race.',
+        opt1CAGR: 0.10,
+        opt1Returns: [0.14, 0.12, 0.16, -0.10, 0.18, 0.13, 0.09, 0.15, -0.06, 0.17, 0.12, 0.11, 0.14, 0.08, 0.11],
+        opt2Returns: [0.24, 0.19, 0.28, -0.28, 0.33, 0.21, 0.10, 0.26, -0.19, 0.31, 0.18, 0.15, 0.24, 0.07, 0.16]
+      },
+      {
+        id: 'choppy',
+        name: 'Choppy Rollercoaster',
+        tag: 'High Volatility',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        desc: 'Big ups followed by big downs—ending up decently overall for the 529, but terrible for TQQQ due to "volatility decay" (the math trap of daily 3x leverage).',
+        opt1CAGR: 0.085,
+        opt1Returns: [0.25, -0.20, 0.28, -0.18, 0.30, -0.15, 0.22, -0.12, 0.26, -0.16, 0.29, -0.10, 0.20, 0.10, 0.12],
+        opt2Returns: [0.46, -0.45, 0.52, -0.42, 0.55, -0.37, 0.38, -0.32, 0.48, -0.39, 0.54, -0.28, 0.34, 0.12, 0.17]
+      },
+      {
+        id: 'lost',
+        name: 'Lost Decade',
+        tag: 'Flat / Stagnant',
+        badgeClass: 'bg-orange-100 text-orange-800',
+        desc: 'Slow, frustrating sideways markets for years before a mild recovery (like 2000–2012). The 529 treads water and grows modestly, while TQQQ bleeds steadily.',
+        opt1CAGR: 0.045,
+        opt1Returns: [-0.08, 0.10, -0.05, 0.07, 0.02, -0.10, 0.14, 0.04, -0.03, 0.09, 0.06, 0.08, 0.11, 0.09, 0.08],
+        opt2Returns: [-0.22, 0.14, -0.17, 0.07, -0.04, -0.26, 0.23, 0.00, -0.13, 0.12, 0.04, 0.09, 0.16, 0.11, 0.09]
+      },
+      {
+        id: 'crash',
+        name: '2022-Style Crash',
+        tag: 'Severe Bear Market',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        desc: 'A major tech bubble burst hits early (-35% in growth stocks, -70% in the QQQ/TQQQ blend). The 529 recovers strongly over the next decade; TQQQ struggles to dig out of the hole.',
+        opt1CAGR: 0.065,
+        opt1Returns: [0.12, -0.34, 0.24, 0.18, -0.08, 0.16, 0.14, 0.11, 0.15, 0.09, 0.13, 0.10, 0.08, 0.12, 0.11],
+        opt2Returns: [0.20, -0.68, 0.45, 0.31, -0.24, 0.28, 0.23, 0.16, 0.25, 0.10, 0.20, 0.13, 0.08, 0.18, 0.15]
+      }
+    ];
+
+    let activeScenarioId = 'steady';
+    let chartInstance = null;
+
+    const YEARS = 15;
+    const START_YEAR = 2027;
+    const OPT1_FEE = 0.0013; // 0.13% Vanguard Growth Index 529
+    const OPT2_FEE = 0.0058; // ~0.58% avg (0.20% QQQ + 0.95% TQQQ)
+    const OPT2_DIV_DRAG = 0.0020; // ~0.2% annual tax drag on dividends in taxable
+
+    function formatCurrency(num) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(num);
+    }
+
+    // Build scenario selector buttons
+    function renderScenarioButtons() {
+      const container = document.getElementById('scenarioButtons');
+      container.innerHTML = '';
+      scenarios.forEach(s => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `scenario-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-300 transition-all cursor-pointer ${s.id === activeScenarioId ? 'active' : ''}`;
+        btn.innerHTML = `
+          <div class="text-xs font-bold leading-tight">${s.name}</div>
+          <div class="text-[11px] opacity-75 mt-1">${s.tag}</div>
+        `;
+        btn.addEventListener('click', () => {
+          activeScenarioId = s.id;
+          renderScenarioButtons();
+          updateSimulation();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // Compute exact break-even annual return for Option 2 given Option 1 final value and tax rate
+    function computeBreakEven(opt1Final, principal, taxRate) {
+      // Option 2 after-tax = principal + (preTaxFinal - principal) * (1 - taxRate) = opt1Final
+      // Solve for preTaxFinal:
+      const targetPreTax = principal + (opt1Final - principal) / (1 - taxRate);
+      if (targetPreTax <= 0) return { opt1Ann: 0, opt2Ann: 0, spread: 0 };
+
+      const opt1Ann = Math.pow(opt1Final / principal, 1 / YEARS) - 1;
+      const opt2NetAnn = Math.pow(targetPreTax / principal, 1 / YEARS) - 1;
+      // Add back extra fee & dividend tax drag spread so user sees pre-fee/pre-tax hurdle
+      const opt2GrossAnn = opt2NetAnn + (OPT2_FEE - OPT1_FEE) + OPT2_DIV_DRAG;
+      const spread = opt2GrossAnn - opt1Ann;
+
+      return { opt1Ann, opt2GrossAnn, spread };
+    }
+
+    function updateSimulation() {
+      const scenario = scenarios.find(s => s.id === activeScenarioId);
+      const principal = parseFloat(document.getElementById('initialAmount').value);
+      const taxRate = parseFloat(document.getElementById('taxRate').value) / 100;
+
+      document.getElementById('initialAmountVal').textContent = formatCurrency(principal);
+      document.getElementById('taxRateVal').textContent = (taxRate * 100).toFixed(1) + '%';
+
+      const tagEl = document.getElementById('scenarioTag');
+      tagEl.textContent = `${scenario.name} • ${scenario.tag}`;
+      tagEl.className = `text-xs font-semibold px-3 py-1 rounded-full self-start sm:self-auto ${scenario.badgeClass}`;
+      document.getElementById('scenarioDesc').textContent = scenario.desc;
+
+      // Simulate year-by-year
+      const labels = [String(START_YEAR)];
+      const opt1Values = [principal];
+      const opt2PreTaxValues = [principal];
+      const opt2AfterTaxValues = [principal];
+      let opt1Curr = principal;
+      let opt2CurrPreTax = principal;
+
+      for (let i = 0; i < YEARS; i++) {
+        labels.push(String(START_YEAR + i + 1));
+
+        // Option 1: tax-free compounding minus 0.13% ER
+        opt1Curr = opt1Curr * (1 + scenario.opt1Returns[i] - OPT1_FEE);
+        opt1Values.push(opt1Curr);
+
+        // Option 2: taxable compounding minus higher ER & small dividend tax drag
+        opt2CurrPreTax = opt2CurrPreTax * (1 + scenario.opt2Returns[i] - OPT2_FEE - OPT2_DIV_DRAG);
+        if (opt2CurrPreTax < 0) opt2CurrPreTax = 0;
+        opt2PreTaxValues.push(opt2CurrPreTax);
+
+        // If sold at end of year i+1: tax only positive gains
+        const gain = opt2CurrPreTax - principal;
+        const tax = gain > 0 ? gain * taxRate : 0;
+        opt2AfterTaxValues.push(opt2CurrPreTax - tax);
+      }
+
+      const finalOpt1 = opt1Values[YEARS];
+      const finalOpt2PreTax = opt2CurrPreTax;
+      const finalGain = finalOpt2PreTax - principal;
+      const finalTax = finalGain > 0 ? finalGain * taxRate : 0;
+      const finalOpt2AfterTax = finalOpt2PreTax - finalTax;
+
+      // Update KPIs
+      document.getElementById('kpiOpt1').textContent = formatCurrency(finalOpt1);
+      document.getElementById('kpiOpt1Sub').textContent = `100% yours • $0 taxes owed`;
+
+      document.getElementById('kpiOpt2').textContent = formatCurrency(finalOpt2AfterTax);
+      document.getElementById('kpiOpt2Sub').textContent = `Pre-tax: ${formatCurrency(finalOpt2PreTax)} • Tax: ${formatCurrency(finalTax)}`;
+
+      const diff = finalOpt1 - finalOpt2AfterTax;
+      const winnerCard = document.getElementById('winnerCard');
+      const winnerEl = document.getElementById('kpiWinner');
+      const winnerDiffEl = document.getElementById('kpiWinnerDiff');
+
+      if (diff >= 0) {
+        winnerCard.className = 'bg-emerald-600 text-white rounded-2xl p-5 shadow-sm transition-colors';
+        winnerEl.textContent = 'Option 1 (529)';
+        winnerDiffEl.textContent = `Ahead by ${formatCurrency(diff)} after 15 years`;
+      } else {
+        winnerCard.className = 'bg-indigo-600 text-white rounded-2xl p-5 shadow-sm transition-colors';
+        winnerEl.textContent = 'Option 2 (QQQ/TQQQ)';
+        winnerDiffEl.textContent = `Ahead by ${formatCurrency(Math.abs(diff))} after taxes`;
+      }
+
+      // Tax bite bar
+      const totalBar = Math.max(finalOpt2PreTax, 1);
+      const keepPct = (finalOpt2AfterTax / totalBar) * 100;
+      const taxPct = (finalTax / totalBar) * 100;
+      document.getElementById('barKeep').style.width = `${keepPct}%`;
+      document.getElementById('barTax').style.width = `${taxPct}%`;
+      document.getElementById('barKeepLabel').textContent = `You keep: ${formatCurrency(finalOpt2AfterTax)}`;
+      document.getElementById('barTaxLabel').textContent = `IRS & NJ: ${formatCurrency(finalTax)}`;
+
+      // Break-even hurdle
+      const be = computeBreakEven(finalOpt1, principal, taxRate);
+      document.getElementById('breakEvenSpread').textContent = `+${(be.spread * 100).toFixed(2)}% / yr`;
+      document.getElementById('breakEvenDetail').innerHTML =
+        `In this scenario, 529 averages <strong>${(be.opt1Ann * 100).toFixed(1)}%/yr</strong>.<br />Option 2 needs <strong>${(be.opt2GrossAnn * 100).toFixed(1)}%/yr</strong> pre-tax to tie.`;
+
+      // Update Chart.js
+      if (chartInstance) {
+        chartInstance.data.labels = labels;
+        chartInstance.data.datasets[0].data = opt1Values.map(v => Math.round(v));
+        chartInstance.data.datasets[1].data = opt2AfterTaxValues.map(v => Math.round(v));
+        chartInstance.data.datasets[2].data = opt2PreTaxValues.map(v => Math.round(v));
+        chartInstance.update();
+      } else {
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        chartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'Option 1: 529 Growth Index (Tax-Free)',
+                data: opt1Values.map(v => Math.round(v)),
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.10)',
+                borderWidth: 3,
+                pointRadius: 3,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.25
+              },
+              {
+                label: 'Option 2: 50% QQQ / 50% TQQQ (After-Tax)',
+                data: opt2AfterTaxValues.map(v => Math.round(v)),
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.08)',
+                borderWidth: 3,
+                pointRadius: 3,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.25
+              },
+              {
+                label: 'Option 2: 50% QQQ / 50% TQQQ (Gross Pre-Tax)',
+                data: opt2PreTaxValues.map(v => Math.round(v)),
+                borderColor: '#94a3b8',
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                borderDash: [5, 5],
+                pointRadius: 0,
+                pointHoverRadius: 5,
+                fill: false,
+                tension: 0.25
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => `${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }
+              },
+              y: {
+                beginAtZero: false,
+                ticks: {
+                  callback: value => '$' + (value >= 1000 ? (value / 1000).toFixed(0) + 'k' : value)
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // Event listeners
+    document.getElementById('initialAmount').addEventListener('input', updateSimulation);
+    document.getElementById('taxRate').addEventListener('input', updateSimulation);
+
+    // Initialize on load
+    window.onload = function () {
+      renderScenarioButtons();
+      updateSimulation();
+    };
+  </script>
+</body>
+</html>
